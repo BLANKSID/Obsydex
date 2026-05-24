@@ -1,0 +1,256 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #0a0907;
+  --color-bg-elev: #100e0a;
+  --color-surface: #16140f;
+  --color-surface-2: #1c1914;
+  --color-border: #2a2622;
+  --color-border-strong: #3a352e;
+  --color-fg: #f1ece2;
+  --color-fg-muted: #8c857b;
+  --color-fg-dim: #5a5650;
+  --color-accent: #d4b88a;
+  --color-accent-dim: #8a7857;
+  --color-signal: #86c08a;
+  --color-signal-dim: #4a6b50;
+  --color-warn: #d4a86a;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-playfair), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SF Mono", Menlo, Monaco, monospace;
+
+  --radius-pill: 999px;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Reserve a stable scrollbar gutter on the root element.
+     Without this, the Loader's `overflow: hidden` scroll lock removes
+     the scrollbar - the page widens by the scrollbar's width and every
+     centred element (notably the hero's eyebrow chip) shifts a few
+     pixels right. When the loader unmounts and the scrollbar pops back,
+     content snaps left - and the loader's morphed proxy, which was
+     positioned against the wider/no-scrollbar layout, is left hanging
+     ~8px to the right of where the real chip ends up. Reserving the
+     gutter at all times keeps the page width invariant whether the
+     scrollbar is present or hidden, so the morph lands pixel-perfect. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  html,
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ──────────────────────────────────────────────────────────────────
+     Ambient background field
+     ──────────────────────────────────────────────────────────────────
+     Five layers, all fixed to the viewport so the page never reads as
+     flat black no matter how far you scroll:
+
+       1. Fine warm film-grain (SVG turbulence, ~7% cream). Inspired by
+          luxury editorial sites and Linear/Apple's dark surfaces -
+          gives every "empty" pixel a paper/film quality. The grain is
+          baked into the SVG via feColorMatrix so we don't need
+          background-blend-mode tricks.
+
+       2-5. Four soft radial blooms placed at the four "corners" of
+          the viewport (top-center gold, right-mid gold, left-mid sage,
+          bottom-right sage). Each is wide and very low-alpha, so they
+          read as a gentle atmosphere rather than visible spots. The
+          warm/cool pair keeps the palette balanced and tied to the
+          accent (gold) + signal (sage) colors used in the UI. */
+  body {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.94 0 0 0 0 0.84 0 0 0 0.07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      radial-gradient(1100px 620px at 50% -10%, rgba(212, 184, 138, 0.07), transparent 60%),
+      radial-gradient(900px 600px at 110% 45%, rgba(212, 184, 138, 0.035), transparent 65%),
+      radial-gradient(900px 600px at -10% 60%, rgba(134, 192, 138, 0.03), transparent 65%),
+      radial-gradient(800px 520px at 90% 110%, rgba(134, 192, 138, 0.045), transparent 60%);
+    background-repeat: repeat, no-repeat, no-repeat, no-repeat, no-repeat;
+    background-attachment: fixed, fixed, fixed, fixed, fixed;
+    background-size: 220px 220px, auto, auto, auto, auto;
+  }
+
+  ::selection {
+    background: rgba(212, 184, 138, 0.25);
+    color: var(--color-fg);
+  }
+
+  /* Faint dotted grid overlay - applied via the .grid-overlay utility */
+  .grid-overlay::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(241, 236, 226, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(241, 236, 226, 0.025) 1px, transparent 1px);
+    background-size: 56px 56px;
+    pointer-events: none;
+    z-index: 0;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-fg-muted);
+  }
+
+  .display {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+  }
+
+  .display em,
+  .display .italic-accent {
+    font-style: italic;
+    color: var(--color-accent);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-feature-settings: "ss01", "ss02";
+  }
+
+  .hairline {
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-border-strong) 12%,
+      var(--color-border-strong) 88%,
+      transparent
+    );
+    height: 1px;
+  }
+
+  /* Animated breathing dot used inside chips like ANCHORED, ROUGHTIME */
+  .dot {
+    position: relative;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+  .dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.25;
+    animation: dot-pulse 2.2s ease-in-out infinite;
+  }
+
+  @keyframes dot-pulse {
+    0%, 100% { transform: scale(1); opacity: 0.25; }
+    50% { transform: scale(1.6); opacity: 0; }
+  }
+
+  /* ──────────────────────────────────────────────────────────────────
+     Loader - PRAMA hash-anchor
+     ──────────────────────────────────────────────────────────────────
+     The whole loader is one focal motion: a 16-character hex hash
+     scrambles as if being computed, then locks left-to-right into a
+     final value, dim → gold as each character lands. This visually
+     IS the product - PRAMA anchors a cryptographic hash of reality -
+     so the brand identity is encoded in the motion itself rather than
+     borrowed from any (still-evolving) symbolic mark.
+
+     Most of the animation is driven by React state in
+     components/Loader.tsx (the per-character scramble + lock cadence).
+     The CSS below just handles two ambient pieces:
+
+       1. A faint hairline brackets the hash above and below, drawing
+          inward like a focal frame - gives the floating text some
+          spatial anchoring without dominating it.
+       2. The overlay's overall opacity fade-out is a plain CSS
+          transition driven from the component (not a keyframe). */
+
+  /* Bracket entry - animates ONLY transform (scaleX 0 → 1 from centre).
+     Opacity is deliberately NOT in the keyframe so the React-driven
+     inline `opacity` style (used to fade the brackets out when the
+     morph begins) is not overridden by the animation. (CSS animations
+     beat inline styles for any property they touch, so including
+     opacity here would lock the brackets visible after the keyframe
+     finished with `forwards`, even when React set opacity: 0.)
+     A scaleX 0 element is 0-width and visually invisible, so the
+     element being at opacity 1 from t=0 doesn't show - the line
+     simply "draws in" as scaleX grows. */
+  @keyframes prama-loader-bracket-in {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+  .prama-loader-bracket {
+    transform: scaleX(0);
+    transform-origin: 50% 50%;
+    animation: prama-loader-bracket-in 700ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+  }
+
+  /* Subtle scroll-driven cursor for the "scroll" hint */
+  .scroll-hint {
+    width: 18px;
+    height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    position: relative;
+    display: inline-block;
+  }
+  .scroll-hint::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 6px;
+    width: 2px;
+    height: 6px;
+    border-radius: 1px;
+    background: var(--color-fg-muted);
+    transform: translateX(-50%);
+    animation: scroll-down 1.8s ease-in-out infinite;
+  }
+
+  @keyframes scroll-down {
+    0% { transform: translate(-50%, 0); opacity: 1; }
+    70% { transform: translate(-50%, 10px); opacity: 0; }
+    100% { transform: translate(-50%, 0); opacity: 0; }
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(20, 17, 13, 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(241, 236, 226, 0.08);
+  }
+
+  .glass-strong {
+    background: rgba(20, 17, 13, 0.72);
+    backdrop-filter: blur(20px) saturate(160%);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(241, 236, 226, 0.1);
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { scrollbar-width: none; }
+}
